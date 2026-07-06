@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="210 70 400 200">
+  <defs>
+    <linearGradient id="blueGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#0d328f" />
+      <stop offset="50%" stop-color="#0072ff" />
+      <stop offset="100%" stop-color="#00c6ff" />
+    </linearGradient>
+    <linearGradient id="coneGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0d3dbe" />
+      <stop offset="40%" stop-color="#0084ff" />
+      <stop offset="100%" stop-color="#00e5ff" />
+    </linearGradient>
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00f0ff" />
+      <stop offset="100%" stop-color="#0a2a75" />
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(10, -10)">
+    <!-- Audio waveform blending into the speaker -->
+    <path d="M 220,200 
+             C 235,200 230,190 240,190
+             C 250,190 252,210 262,210
+             C 272,210 275,120 287,120
+             C 299,120 302,260 315,260
+             C 328,260 332,150 342,150
+             C 352,150 355,240 367,240
+             C 375,240 380,200 395,200
+             L 420,200 L 420,170 L 395,170
+             C 385,170 382,210 367,210
+             C 358,210 354,120 342,120
+             C 330,120 326,230 315,230
+             C 304,230 300,90 287,90
+             C 272,90 268,180 262,180
+             C 254,180 250,160 240,160
+             C 232,160 228,170 220,170 Z" 
+          fill="url(#blueGrad)" />
+
+    <!-- Speaker middle joint / connector -->
+    <path d="M 405,165 C 405,150 435,150 435,165 L 435,205 C 435,220 405,220 405,205 Z" fill="url(#blueGrad)" />
+
+    <!-- Main megaphone/speaker cone -->
+    <path d="M 430,175 
+             L 515,105 
+             C 535,115 545,210 520,245 
+             L 430,195 Z" 
+          fill="url(#coneGrad)" />
+
+    <!-- Inner depth/rim of the speaker -->
+    <path d="M 515,105 
+             C 538,125 542,215 520,245
+             C 505,225 508,135 515,105 Z" 
+          fill="url(#rimGrad)" opacity="0.8" />
+
+    <!-- Dynamic arrows inside the speaker -->
+    <g fill="#ffffff">
+      <path d="M 485,215 C 495,205 505,185 515,160 L 505,165 L 518,145 L 525,170 L 517,167 C 505,192 495,212 485,215 Z" />
+      <path d="M 475,212 C 482,205 492,190 500,175 L 493,178 L 503,162 L 508,180 L 502,178 C 494,193 484,206 475,212 Z" opacity="0.8" />
+    </g>
+
+    <!-- Sound waves emitting from speaker -->
+    <path d="M 542,160 C 550,168 550,182 542,190" stroke="url(#blueGrad)" stroke-width="6" stroke-linecap="round" fill="none" />
+    <path d="M 554,148 C 568,162 568,188 554,202" stroke="url(#blueGrad)" stroke-width="6" stroke-linecap="round" fill="none" />
+    <path d="M 566,136 C 586,156 586,194 566,214" stroke="url(#blueGrad)" stroke-width="6" stroke-linecap="round" fill="none" />
+  </g>
+</svg>

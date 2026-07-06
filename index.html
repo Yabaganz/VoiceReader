@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<!--
+  VoiceReader — markup only. All styling lives in css/styles.css and all
+  behavior in js/main.js + the modules it imports (see README.md for the
+  full breakdown). This file just declares the structure and the IDs
+  that js/dom.js looks up — if you add/rename an element with an id,
+  update js/dom.js to match.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoiceReader — Free Text to Speech for Accessibility</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<!-- data-dyslexia / data-contrast are toggled at runtime by js/ui.js -->
+<body data-dyslexia="false" data-contrast="normal">
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-badge">
+        <svg class="ic" viewBox="0 0 24 24" style="width:1.1rem;height:1.1rem;"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      </div>
+      <span class="brand-name">VoiceReader</span>
+    </div>
+    <button class="btn-outline" id="contrastBtn" title="Change contrast">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 0 0 0-12z" fill="currentColor" stroke="none"/></svg>
+      <span id="contrastLabel">Normal contrast</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="max-w">
+
+    <!-- ===== Hero heading ===== -->
+    <div class="hero">
+      <h1>Listen to any text, instantly</h1>
+      <p>An accessible text-to-speech reader with word highlighting, dyslexia mode, saved presets, and automatic language matching.</p>
+    </div>
+
+    <div id="unsupportedCard" class="card destructive-card" style="display:none;">
+      Your browser does not support the Web Speech API. Try the latest Chrome, Edge, or Safari.
+    </div>
+
+    <!-- ===== Main card: text editor, voice/speed/pitch/volume/font controls,
+         accessibility toggles, playback transport ===== -->
+    <div class="card" id="mainCard">
+      <div class="row-between">
+        <label class="field-label">Your text</label>
+        <div style="display:flex;align-items:center;gap:.5rem;">
+          <span class="pill" id="detectedPill" style="display:none;">Detected: en</span>
+          <input type="file" id="fileInput" style="display:none"
+            accept=".txt,.md,.csv,.json,.html,.htm,.xml,.log,.srt,.vtt,.rtf,.pdf,.docx,.pptx,.png,.jpg,.jpeg,.webp,.gif,.bmp,.tif,.tiff,text/*,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,image/*">
+          <button class="btn-outline btn-sm" id="uploadBtn" title="Upload .txt, .pdf, .docx, .pptx, or an image (OCR)">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span id="uploadLabel">Upload file</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="previewBox" class="preview-box" style="display:none;"></div>
+      <textarea id="textInput" placeholder="Paste, type, or upload the text you want to hear..."></textarea>
+      <div class="charcount"><span id="charCount">0</span> characters</div>
+
+      <div class="grid2">
+        <div>
+          <label class="field-label">Voice</label>
+          <select id="voiceSelect" style="margin-top:.5rem;"></select>
+          <p id="autoLangNote" class="empty-note" style="margin-top:.4rem;">Auto language matching is on voice picked from detected language.</p>
+        </div>
+        <div>
+          <div class="slider-label"><span class="field-label">Speed</span><span class="val" id="speedVal">1.0×</span></div>
+          <input type="range" id="speedRange" min="0.5" max="2" step="0.1" value="1">
+        </div>
+        <div>
+          <div class="slider-label"><span class="field-label">Pitch</span><span class="val" id="pitchVal">1.0</span></div>
+          <input type="range" id="pitchRange" min="0" max="2" step="0.1" value="1">
+        </div>
+        <div>
+          <div class="slider-label"><span class="field-label">Volume</span><span class="val" id="volVal">100%</span></div>
+          <input type="range" id="volRange" min="0" max="1" step="0.05" value="1">
+        </div>
+        <div>
+          <div class="slider-label"><span class="field-label">Font size</span><span class="val" id="fontVal">16px</span></div>
+          <input type="range" id="fontRange" min="12" max="36" step="1" value="16">
+        </div>
+      </div>
+
+      <div class="toggles">
+        <label class="toggle-row">
+          <span class="left"><svg class="ic" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Word highlighting</span>
+          <span class="switch"><input type="checkbox" id="highlightToggle" checked><span class="track"></span><span class="thumb"></span></span>
+        </label>
+        <label class="toggle-row">
+          <span class="left"><svg class="ic" viewBox="0 0 24 24"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M15 9h0M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"/></svg>Dyslexia mode</span>
+          <span class="switch"><input type="checkbox" id="dyslexiaToggle"><span class="track"></span><span class="thumb"></span></span>
+        </label>
+        <label class="toggle-row">
+          <span class="left"><svg class="ic" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>Auto language match</span>
+          <span class="switch"><input type="checkbox" id="autoLangToggle" checked><span class="track"></span><span class="thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="controls-row">
+        <div class="controls-row-inner">
+          <button class="btn-primary btn-lg" id="playBtn">
+            <svg class="ic" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/></svg>
+            <span id="playLabel">Play</span>
+          </button>
+          <button class="btn-secondary btn-lg" id="pauseBtn" disabled>
+            <svg class="ic" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            <span id="pauseLabel">Pause</span>
+          </button>
+          <button class="btn-outline btn-lg" id="stopBtn" disabled>
+            <svg class="ic" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" fill="currentColor" stroke="none"/></svg>
+            Stop
+          </button>
+          <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Idle</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Reading presets card ===== -->
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <h2 style="font-size:1rem;font-weight:600;margin:0;">Reading presets</h2>
+          <p class="empty-note" style="margin-top:.25rem;">Save your current voice, speed, pitch, and accessibility settings.</p>
+        </div>
+        <button class="btn-outline btn-sm" id="tuneDyslexiaBtn">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M15 9h0M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"/></svg>
+          Tune for dyslexia
+        </button>
+      </div>
+      <div class="preset-row">
+        <input type="text" id="presetName" class="max-w-xs" placeholder="Preset name (e.g. Calm narration)">
+        <button class="btn-primary" id="savePresetBtn">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Save current
+        </button>
+      </div>
+      <ul class="list" id="presetList" style="display:none;"></ul>
+      <p class="empty-note" id="presetEmpty">No presets saved yet.</p>
+    </div>
+
+    <!-- ===== Reading history card ===== -->
+    <div class="card">
+      <div class="row-between">
+        <div style="display:flex;align-items:center;gap:.5rem;">
+          <svg class="ic" viewBox="0 0 24 24" style="color:var(--muted-foreground);"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <div>
+            <h2 style="font-size:1rem;font-weight:600;margin:0;">Reading history</h2>
+            <p class="empty-note" style="margin-top:.25rem;">Your last <span id="historyCount">0</span> read items (saved locally).</p>
+          </div>
+        </div>
+        <button class="btn-ghost btn-sm" id="clearHistoryBtn" style="display:none;">
+          <svg class="ic" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          Clear all
+        </button>
+      </div>
+      <ul class="list" id="historyList" style="display:none;"></ul>
+      <p class="empty-note" id="historyEmpty">Nothing here yet press Play to add to your history.</p>
+    </div>
+
+    <!-- ===== About section ===== -->
+    <section class="about" aria-labelledby="about-heading">
+      <div class="about-header">
+        <h2 id="about-heading">About VoiceReader</h2>
+        <p class="about-intro">VoiceReader is a free, browser-based accessibility tool that turns any text into natural-sounding speech — no account, no installation, no data sent to a server. Everything runs entirely in your browser using the built-in Web Speech API.</p>
+      </div>
+      <div class="about-cards">
+        <div class="card about-card">
+          <div class="about-icon">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <h3>Word-by-word highlighting</h3>
+          <p>Follow along as each word is spoken in real time. The current word is highlighted as it's read, making it easy to track your place especially useful for longer documents or when reading alongside listening.</p>
+        </div>
+        <div class="card about-card">
+          <div class="about-icon">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M15 9h0M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"/></svg>
+          </div>
+          <h3>Dyslexia-friendly mode</h3>
+          <p>A one-toggle mode designed for readers with dyslexia: switches to a more readable font, applies a warm background tint, increases letter and line spacing, and slows the reading rate slightly for a calmer, more comfortable experience.</p>
+        </div>
+        <div class="card about-card">
+          <div class="about-icon">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          </div>
+          <h3>Smart language matching</h3>
+          <p>VoiceReader automatically detects the language of your text using Unicode script recognition for non-Latin languages and a word-frequency heuristic for Latin-script languages and picks the best matching system voice for a more natural reading experience.</p>
+        </div>
+      </div>
+      <div class="about-footer-note">
+        <p>Works entirely offline once loaded · No sign-up required · Settings saved locally · Open in any modern browser</p>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- ===== Footer ===== -->
+<footer>
+  <div class="max-w">Powered by the Web Speech API · Works in Chrome, Edge, Safari, and modern Android browsers</div>
+</footer>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
